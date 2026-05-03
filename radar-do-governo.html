@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar do Governo</title>
+  <meta name="description" content="Acompanhe em tempo real as ações do governo, notícias e indicadores econômicos do Brasil.">
+  <meta name="theme-color" content="#0b1120">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset & Base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0b1120;
+      --bg-card:     #121d33;
+      --bg-hover:    #1a2846;
+      --border:      rgba(255,255,255,0.08);
+      --border-em:   rgba(255,255,255,0.18);
+      --accent:      #f0a500;
+      --accent-dim:  #7a5200;
+      --text:        #e8eaf0;
+      --text-muted:  #8892a4;
+      --text-dim:    #4a566a;
+      --green:       #22c87a;
+      --red:         #f05252;
+      --blue:        #4da8f7;
+      --font-head:   'Syne', sans-serif;
+      --font-body:   'Lora', Georgia, serif;
+      --font-mono:   'IBM Plex Mono', monospace;
+      --radius:      10px;
+      --radius-lg:   16px;
+      --transition:  0.22s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ── Ticker / Breaking Bar ─────────────────────────── */
+    .ticker-bar {
+      background: var(--accent);
+      color: #1a0800;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker-inner {
+      display: inline-block;
+      animation: ticker 40s linear infinite;
+    }
+
+    .ticker-inner span { margin-right: 80px; }
+
+    @keyframes ticker {
+      0%   { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* ── Header ───────────────────────────────────────── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1rem, 4vw, 3rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: var(--font-head);
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      padding: 1rem 0;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo .dot {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.75); }
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      transition: color var(--transition), background var(--transition);
+      text-transform: uppercase;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+
+    /* ── Main ─────────────────────────────────────────── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+    }
+
+    /* ── Hero / Destaque ──────────────────────────────── */
+    .destaque {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.5rem;
+      margin-bottom: 2.5rem;
+      background: var(--bg-card);
+      display: flex;
+      align-items: flex-start;
+      gap: 2rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .destaque-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .destaque h2 {
+      font-family: var(--font-head);
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+
+    .destaque p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 55ch;
+    }
+
+    .destaque-meta {
+      margin-left: auto;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .relogio {
+      font-family: var(--font-mono);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
+    .data-atual {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ── Indicadores ──────────────────────────────────── */
+    .indicadores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 2.5rem;
+    }
+
+    .indicador {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .indicador:nth-child(1) { animation-delay: 0.05s; }
+    .indicador:nth-child(2) { animation-delay: 0.10s; }
+    .indicador:nth-child(3) { animation-delay: 0.15s; }
+    .indicador:nth-child(4) { animation-delay: 0.20s; }
+
+    .ind-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .ind-valor {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .ind-variacao {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ind-variacao.up   { color: var(--green); }
+    .ind-variacao.down { color: var(--red); }
+
+    /* ── Grid de Cards ────────────────────────────────── */
+    .secao-titulo {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color var(--transition), transform var(--transition), background var(--transition);
+      cursor: default;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.18s; }
+    .card:nth-child(3) { animation-delay: 0.26s; }
+
+    .card:hover {
+      border-color: var(--border-em);
+      background: var(--bg-hover);
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .card-icon.economia  { background: rgba(240,165,0,0.12); }
+    .card-icon.governo   { background: rgba(77,168,247,0.12); }
+    .card-icon.noticias  { background: rgba(34,200,122,0.12); }
+
+    .card h3 {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 0.25rem;
+    }
+
+    .tag-economia { background: rgba(240,165,0,0.15); color: var(--accent); }
+    .tag-governo  { background: rgba(77,168,247,0.15); color: var(--blue); }
+    .tag-noticias { background: rgba(34,200,122,0.15); color: var(--green); }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-em);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+      align-self: flex-start;
+      margin-top: auto;
+      text-decoration: none;
+    }
+
+    .card-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Notícias recentes ────────────────────────────── */
+    .noticias-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+    }
+
+    .noticia-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      text-decoration: none;
+      transition: background var(--transition);
+      cursor: pointer;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .noticia-item:last-child { border-bottom: none; }
+
+    .noticia-item:hover { background: var(--bg-hover); }
+
+    .noticia-num {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-dim);
+      line-height: 1;
+      min-width: 28px;
+      padding-top: 3px;
+    }
+
+    .noticia-conteudo { flex: 1; }
+
+    .noticia-titulo {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .noticia-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 12px;
+    }
+
+    .noticia-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* ── Anúncio ──────────────────────────────────────── */
+    .ads {
+      border: 1px dashed var(--border-em);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .ads-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 0.75rem;
+    }
+
+    .ad-box {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* ── Footer ───────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem clamp(1rem, 4vw, 3rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    footer p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Modal ────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.aberto { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-em);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 540px;
+      width: 100%;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal h2 {
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-fechar {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .modal-fechar:hover { background: var(--bg-hover); color: var(--text); }
+
+    .modal p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-conteudo { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .dado-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .dado-nome  { font-size: 14px; color: var(--text-muted); font-family: var(--font-mono); }
+    .dado-valor { font-size: 15px; color: var(--text); font-family: var(--font-mono); font-weight: 500; }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 640px) {
+      .destaque { padding: 1.25rem; gap: 1.25rem; }
+      .destaque-meta { margin-left: 0; text-align: left; }
+      nav a { font-size: 11px; padding: 5px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Ticker de notícias -->
+<div class="ticker-bar" aria-label="Manchetes do dia">
+  <span class="ticker-inner">
+    <span>▶ SELIC mantida em 10,75% ao ano pelo Banco Central</span>
+    <span>▶ Câmara aprova PEC da reforma tributária em segundo turno</span>
+    <span>▶ IBGE: desemprego recua para 7,8% no trimestre</span>
+    <span>▶ Governo anuncia pacote de infraestrutura de R$ 40 bilhões</span>
+    <span>▶ Dólar fecha em queda de 0,42% frente ao real</span>
+  </span>
+</div>
+
+<!-- Cabeçalho -->
+<header>
+  <a href="#" class="logo">
+    <span class="dot"></span>
+    Radar do Governo
+  </a>
+  <nav aria-label="Navegação principal">
+    <a href="#" class="active">Início</a>
+    <a href="#noticias">Notícias</a>
+    <a href="#indicadores">Indicadores</a>
+    <a href="#transparencia">Transparência</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- Destaque / Status -->
+  <section class="destaque" aria-label="Status do radar">
+    <div>
+      <p class="destaque-label">Monitoramento ativo</p>
+      <h2>Acompanhe o Brasil em tempo real</h2>
+      <p>Indicadores econômicos, ações do governo e notícias políticas atualizadas continuamente.</p>
+    </div>
+    <div class="destaque-meta" aria-live="polite">
+      <div class="relogio" id="relogio">--:--:--</div>
+      <div class="data-atual" id="data-atual">Carregando...</div>
+    </div>
+  </section>
+
+  <!-- Indicadores econômicos -->
+  <p class="secao-titulo" id="indicadores">Indicadores do dia</p>
+  <div class="indicadores" role="list">
+
+    <article class="indicador" role="listitem">
+      <div class="ind-label">Dólar (USD/BRL)</div>
+      <div class="ind-valor">R$ 5,12</div>
+      <div class="ind-variacao down">▼ −0,42%</div>
+    </article>
+
+    <article class="indicador" role="listitem">
+      <div class="ind-label">IPCA (acum. 12m)</div>
+      <div class="ind-valor">4,83%</div>
+      <div class="ind-variacao down">▼ −0,12 p.p.</div>
+    </article>
+
+    <article class="indicador" role="listitem">
+      <div class="ind-label">SELIC</div>
+      <div class="ind-valor">10,75%</div>
+      <div class="ind-variacao up">— Estável</div>
+    </article>
+
+    <article class="indicador" role="listitem">
+      <div class="ind-label">Ibovespa</div>
+      <div class="ind-valor">130.248</div>
+      <div class="ind-variacao up">▲ +0,87%</div>
+    </article>
+
+  </div>
+
+  <!-- Cards de seções -->
+  <p class="secao-titulo">Áreas de cobertura</p>
+  <section class="grid" aria-label="Seções de conteúdo">
+
+    <article class="card">
+      <div class="card-icon economia">📈</div>
+      <span class="card-tag tag-economia">Economia</span>
+      <h3>Dados Econômicos</h3>
+      <p>Inflação, PIB, emprego, balança comercial e indicadores fiscais atualizados diariamente.</p>
+      <button class="card-btn" onclick="abrirModal('economia')">Ver indicadores →</button>
+    </article>
+
+    <article class="card">
+      <div class="card-icon governo">🏛️</div>
+      <span class="card-tag tag-governo">Governo</span>
+      <h3>Ações do Governo</h3>
+      <p>Projetos de lei, decretos, portarias e movimentações dos três poderes da República.</p>
+      <button class="card-btn" onclick="abrirModal('governo')">Ver ações →</button>
+    </article>
+
+    <article class="card">
+      <div class="card-icon noticias">📰</div>
+      <span class="card-tag tag-noticias">Notícias</span>
+      <h3>Últimas Notícias</h3>
+      <p>Cobertura em tempo real das pautas políticas e econômicas mais relevantes do país.</p>
+      <button class="card-btn" onclick="abrirModal('noticias')">Ver notícias →</button>
+    </article>
+
+  </section>
+
+  <!-- Lista de notícias -->
+  <p class="secao-titulo" id="noticias">Destaque da semana</p>
+  <div class="noticias-lista" role="list">
+
+    <div class="noticia-item" role="listitem" tabindex="0">
+      <span class="noticia-num">01</span>
+      <div class="noticia-conteudo">
+        <p class="noticia-titulo">Banco Central mantém Selic em 10,75% e sinaliza cautela para 2026</p>
+        <div class="noticia-meta">
+          <span>Há 2 horas</span>
+          <span class="noticia-badge tag-economia">Economia</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="noticia-item" role="listitem" tabindex="0">
+      <span class="noticia-num">02</span>
+      <div class="noticia-conteudo">
+        <p class="noticia-titulo">Câmara aprova urgência para votação do orçamento de 2027</p>
+        <div class="noticia-meta">
+          <span>Há 5 horas</span>
+          <span class="noticia-badge tag-governo">Governo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="noticia-item" role="listitem" tabindex="0">
+      <span class="noticia-num">03</span>
+      <div class="noticia-conteudo">
+        <p class="noticia-titulo">IBGE divulga nova pesquisa: 7,8% de desemprego no primeiro trimestre</p>
+        <div class="noticia-meta">
+          <span>Há 8 horas</span>
+          <span class="noticia-badge tag-economia">Economia</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="noticia-item" role="listitem" tabindex="0">
+      <span class="noticia-num">04</span>
+      <div class="noticia-conteudo">
+        <p class="noticia-titulo">STF retoma julgamento sobre marco das garantias de crédito</p>
+        <div class="noticia-meta">
+          <span>Há 11 horas</span>
+          <span class="noticia-badge tag-governo">Judiciário</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Publicidade -->
+  <section class="ads" aria-label="Espaço publicitário" id="transparencia">
+    <p class="ads-label">Publicidade</p>
+    <div class="ad-box">
+      <!-- Espaço reservado para Google AdSense -->
+      Espaço reservado para anúncios (Google AdSense)
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Radar do Governo — Todos os direitos reservados</p>
+  <p>Dados com fins informativos. <a href="#">Política de privacidade</a></p>
+</footer>
+
+<!-- Modal reutilizável -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-titulo">Detalhes</h2>
+      <button class="modal-fechar" id="modal-fechar" aria-label="Fechar">✕</button>
+    </div>
+    <p id="modal-desc"></p>
+    <div class="modal-conteudo" id="modal-conteudo"></div>
+  </div>
+</div>
+
+<script>
+  /* ── Relógio e data ───────────────────────────────── */
+  const relogio    = document.getElementById('relogio');
+  const dataAtual  = document.getElementById('data-atual');
+
+  const diasSemana = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const meses      = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+  function atualizarRelogio() {
+    const agora = new Date();
+    const hh = String(agora.getHours()).padStart(2,'0');
+    const mm = String(agora.getMinutes()).padStart(2,'0');
+    const ss = String(agora.getSeconds()).padStart(2,'0');
+    relogio.textContent = `${hh}:${mm}:${ss}`;
+
+    const dia    = agora.getDate();
+    const semana = diasSemana[agora.getDay()];
+    const mes    = meses[agora.getMonth()];
+    const ano    = agora.getFullYear();
+    dataAtual.textContent = `${semana}, ${dia} ${mes}. ${ano}`;
+  }
+
+  atualizarRelogio();
+  setInterval(atualizarRelogio, 1000);
+
+  /* ── Modal ────────────────────────────────────────── */
+  const overlay  = document.getElementById('modal-overlay');
+  const btnFechar = document.getElementById('modal-fechar');
+
+  const conteudos = {
+    economia: {
+      titulo: '📈 Dados Econômicos',
+      desc: 'Principais indicadores macroeconômicos do Brasil (dados ilustrativos).',
+      dados: [
+        ['PIB 2025', 'R$ 11,2 tri'],
+        ['Inflação IPCA (12m)', '4,83%'],
+        ['SELIC', '10,75% a.a.'],
+        ['Dólar (USD/BRL)', 'R$ 5,12'],
+        ['Desemprego', '7,8%'],
+        ['Dívida pública / PIB', '88,6%'],
+      ]
+    },
+    governo: {
+      titulo: '🏛️ Ações Recentes do Governo',
+      desc: 'Últimas movimentações e decisões do poder executivo e legislativo.',
+      dados: [
+        ['Reforma tributária', 'Em tramitação'],
+        ['Orçamento 2027', 'Urgência aprovada'],
+        ['Marco das garantias', 'Julgamento STF'],
+        ['PAC — entregas', '1.247 obras em andamento'],
+        ['Ministérios ativos', '37'],
+      ]
+    },
+    noticias: {
+      titulo: '📰 Cobertura de Notícias',
+      desc: 'O Radar monitora fontes jornalísticas para trazer as pautas mais relevantes.',
+      dados: [
+        ['Fontes monitoradas', '28 veículos'],
+        ['Atualização', 'A cada 15 minutos'],
+        ['Cobertura', 'Nacional'],
+        ['Idioma', 'Português (BR)'],
+        ['Período de arquivo', '90 dias'],
+      ]
+    }
+  };
+
+  function abrirModal(tipo) {
+    const c = conteudos[tipo];
+    document.getElementById('modal-titulo').textContent = c.titulo;
+    document.getElementById('modal-desc').textContent   = c.desc;
+
+    const cont = document.getElementById('modal-conteudo');
+    cont.innerHTML = c.dados.map(([nome, valor]) => `
+      <div class="dado-linha">
+        <span class="dado-nome">${nome}</span>
+        <span class="dado-valor">${valor}</span>
+      </div>
+    `).join('');
+
+    overlay.classList.add('aberto');
+    document.body.style.overflow = 'hidden';
+    btnFechar.focus();
+  }
+
+  function fecharModal() {
+    overlay.classList.remove('aberto');
+    document.body.style.overflow = '';
+  }
+
+  btnFechar.addEventListener('click', fecharModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) fecharModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+  /* ── Acessibilidade: Enter em lista de notícias ───── */
+  document.querySelectorAll('.noticia-item').forEach(item => {
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter') item.click();
+    });
+  });
+
+  async function carregarDolar() {
+  try {
+    const url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json";
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const ultimo = data[data.length - 1].valor;
+
+    document.querySelectorAll('.ind-valor')[0].textContent = "R$ " + parseFloat(ultimo).toFixed(2);
+
+  } catch (e) {
+    console.log("Erro ao carregar dólar");
+  }
+}
+
+carregarDolar();
+
+</script>
+
+</body>
+</html>
